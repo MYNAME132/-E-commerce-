@@ -46,6 +46,33 @@ seeded from the `DEFAULT_*` values in `E-commerce-backend/.env`.
 | **PostgreSQL** | `localhost:5433` | Exposed for inspection/tooling. |
 | **S3 storage** | `localhost:9100` | S3-compatible object storage. |
 
+## Seed the database
+
+Seeding happens in two layers:
+
+**1. Automatic (on startup).** The first time the backend boots it creates the
+database schema and seeds a default store (project) + admin user from the
+`DEFAULT_*` values in `E-commerce-backend/.env`. You don't run anything for this.
+
+**2. Sample data (optional).** A script loads example users, categories, and
+products (with images) from
+[`E-commerce-backend/src/database/seed-data.json`](./E-commerce-backend/src/database/seed-data.json).
+Run it **after** the backend has started at least once (so the schema and the
+default project already exist):
+
+```bash
+# Docker: run inside the running backend container
+docker compose exec app npm run seed
+
+# Local (no Docker): from the backend folder, against your local Postgres
+cd E-commerce-backend
+npm run seed
+```
+
+The script is idempotent — it clears its previously seeded data and re-inserts a
+clean set each run (the project and the default admin are preserved). Re-running
+it is safe.
+
 ## Run locally without Docker (dev)
 
 You'll need **Node.js 22+**, plus a running **PostgreSQL** and an **S3/MinIO**
