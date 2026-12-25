@@ -1,0 +1,36 @@
+@use '@angular/material' as mat;
+
+@include mat.core();
+
+$primary: mat.define-palette(mat.$indigo-palette);
+$accent: mat.define-palette(mat.$pink-palette, A200, A100, A400);
+$theme: mat.define-light-theme((
+  color: (primary: $primary, accent: $accent),
+  typography: mat.define-typography-config(),
+  density: 0,
+));
+
+@include mat.all-component-themes($theme);
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Roboto, sans-serif;
+  background: #fafafa;
+}
+
+.app-content {
+  max-width: 1200px;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+
+/* Order status chips */
+.status-pending   { background-color: #fff3cd !important; color: #856404 !important; }
+.status-confirmed { background-color: #cce5ff !important; color: #004085 !important; }
+.status-shipped   { background-color: #d4edda !important; color: #155724 !important; }
+.status-delivered { background-color: #d1e7dd !important; color: #0f5132 !important; }
+.status-cancelled { background-color: #f8d7da !important; color: #721c24 !important; }

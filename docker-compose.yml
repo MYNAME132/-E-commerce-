@@ -1,0 +1,62 @@
+services:
+  app:
+    build:
+      context: ./E-commerce-backend
+      dockerfile: Dockerfile
+    ports:
+      - "${PORT:-3000}:3000"
+    env_file: ./E-commerce-backend/.env
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      MINIO_ENDPOINT: s3
+      MINIO_PORT: 9000
+    volumes:
+      - ./E-commerce-backend:/app
+    depends_on:
+      db:
+        condition: service_healthy
+      s3:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./E-commerce-frontend
+      dockerfile: Dockerfile
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    depends_on:
+      - app
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      POSTGRES_DB: ${DB_NAME:-ecommerce}
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  s3:
+    image: node:22-alpine
+    command: ["sh", "-c", "npm install -g s3rver && mkdir -p /data/media && s3rver -d /data -a 0.0.0.0 -p 9000 --no-vhost-buckets --allow-mismatched-signatures"]
+    ports:
+      - "${MINIO_PORT:-9100}:9000"
+    volumes:
+      - s3_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -f s3rver > /dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+volumes:
+  postgres_data:
+  s3_data:

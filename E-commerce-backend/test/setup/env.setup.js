@@ -1,0 +1,21 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const fs = require("fs");
+const path = require("path");
+const constants_1 = require("../utils/constants");
+const connFile = path.join(__dirname, '.testcontainer.json');
+const connection = JSON.parse(fs.readFileSync(connFile, 'utf-8'));
+process.env.NODE_ENV = 'test';
+process.env.DB_HOST = connection.host;
+process.env.DB_PORT = String(connection.port);
+process.env.DB_USER = connection.username;
+process.env.DB_PASSWORD = connection.password;
+process.env.DB_MAINTENANCE_DB = connection.database;
+process.env.JWT_SECRET = 'e2e-test-secret';
+process.env.JWT_ACCESS_EXPIRES_IN = '15m';
+process.env.JWT_REFRESH_EXPIRES_IN = '7d';
+process.env.DEFAULT_PROJECT_NAME = constants_1.PROJECT_NAME;
+process.env.DEFAULT_PROJECT_PUBLIC_KEY = constants_1.PUBLIC_KEY;
+process.env.DEFAULT_ADMIN_EMAIL = constants_1.ADMIN_EMAIL;
+process.env.DEFAULT_ADMIN_PASSWORD = constants_1.ADMIN_PASSWORD;
+//# sourceMappingURL=env.setup.js.map
